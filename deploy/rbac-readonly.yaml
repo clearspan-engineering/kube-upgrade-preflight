@@ -1,0 +1,50 @@
+# Least-Privilege Read-Only RBAC for kube-upgrade-preflight (`kubectl-upgrade-preflight`)
+# Grants strictly read-only get/list permissions needed to audit upgrade readiness.
+# Explicitly excludes Secrets, ConfigMaps, Pods/exec, and all mutating verbs.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kube-upgrade-preflight-readonly
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kube-upgrade-preflight-readonly
+rules:
+  - nonResourceURLs: ["/version"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["get", "list"]
+  - apiGroups: ["flowcontrol.apiserver.k8s.io"]
+    resources: ["flowschemas", "prioritylevelconfigurations"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kube-upgrade-preflight-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kube-upgrade-preflight-readonly
+subjects:
+  - kind: ServiceAccount
+    name: kube-upgrade-preflight-readonly
+    namespace: kube-system

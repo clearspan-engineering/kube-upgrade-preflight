@@ -1,0 +1,7 @@
+bin/
+*.md.out
+*.json.out
+preflight-*.md
+*.sarif
+coverage.out
+.DS_Store
